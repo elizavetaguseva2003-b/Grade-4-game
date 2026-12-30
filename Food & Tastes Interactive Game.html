@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taste Lab: Food & Tastes (Grade 4)</title>
+  <!-- Tailwind CSS for responsive mobile-first layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Kid-friendly display and body fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1d3557;
+      --cream: #fffdf7;
+      --coral: #e76f51;
+      --mustard: #e9c46a;
+      --mint: #2a9d8f;
+      --berry: #9b5de5;
+      --lemon: #f4a261;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--cream);
+      background-image: radial-gradient(#f4a26144 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: var(--navy);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tactile 3D game buttons */
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-game:active {
+      transform: translateY(3px);
+    }
+
+    .btn-sweet {
+      background: #ff6b9d;
+      color: #fff;
+      box-shadow: 0 5px 0 #c43f6d;
+    }
+    .btn-sweet:active { box-shadow: 0 2px 0 #c43f6d; }
+
+    .btn-sour {
+      background: #e9c46a;
+      color: #1d3557;
+      box-shadow: 0 5px 0 #b89132;
+    }
+    .btn-sour:active { box-shadow: 0 2px 0 #b89132; }
+
+    .btn-salty {
+      background: #e76f51;
+      color: #fff;
+      box-shadow: 0 5px 0 #b2462b;
+    }
+    .btn-salty:active { box-shadow: 0 2px 0 #b2462b; }
+
+    .btn-bitter {
+      background: #6d597a;
+      color: #fff;
+      box-shadow: 0 5px 0 #44354f;
+    }
+    .btn-bitter:active { box-shadow: 0 2px 0 #44354f; }
+
+    .btn-mint {
+      background: var(--mint);
+      color: #fff;
+      box-shadow: 0 5px 0 #1c6e64;
+    }
+    .btn-mint:active { box-shadow: 0 2px 0 #1c6e64; }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 5px 0 #0f1d30;
+    }
+    .btn-navy:active { box-shadow: 0 2px 0 #0f1d30; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float 2.6s ease-in-out infinite;
+    }
+
+    .bowl-drag-over {
+      transform: scale(1.04);
+      outline: 4px dashed #1d3557;
+      outline-offset: -4px;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 60;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start p-3 sm:p-6">
+
+  <div class="w-full max-w-lg mx-auto">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between bg-[#1d3557] text-[#fffdf7] rounded-2xl px-4 py-3 shadow-lg mb-4 border-b-4 border-[#0f1d30]">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl animate-float">🧪</span>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">Taste Lab</h1>
+          <p class="text-[11px] sm:text-xs text-[#e9c46a] font-bold uppercase tracking-wider">
+            Unit 5 • Lesson 2 • Food &amp; Tastes
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="soundToggle"
+        onclick="toggleSound()"
+        aria-label="Toggle Sound"
+        class="flex items-center gap-1.5 bg-[#2a9d8f] hover:bg-[#23867a] text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border-b-2 border-[#1c6e64] active:translate-y-0.5 transition cursor-pointer"
+      >
+        <span id="soundIcon">🔊</span>
+        <span id="soundText" class="hidden sm:inline">Звук ВКЛ</span>
+      </button>
+    </header>
+
+    <!-- Progress & Score Bar -->
+    <div id="statusBar" class="hidden mb-4 bg-white rounded-2xl p-3 shadow-md border-2 border-[#1d3557]/15">
+      <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+        <span id="levelBadge" class="bg-[#e9c46a] text-[#1d3557] px-3 py-1 rounded-full uppercase tracking-wider">
+          Уровень 1 / 2
+        </span>
+        <span class="text-[#1d3557]">
+          ⭐ Очки: <span id="scoreDisplay" class="text-[#e76f51] text-base">0</span>
+        </span>
+      </div>
+      <div class="w-full h-3 bg-[#f0e8d5] rounded-full overflow-hidden border border-[#1d3557]/10">
+        <div
+          id="progressBar"
+          class="h-full bg-[#2a9d8f] rounded-full transition-all duration-300 ease-out"
+          style="width: 0%;"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Start Screen -->
+    <main id="startScreen" class="bg-white rounded-3xl p-6 sm:p-7 shadow-xl border-4 border-[#1d3557] text-center animate-pop">
+      <div class="flex justify-center gap-2 text-3xl sm:text-4xl mb-3">
+        <span>🍭</span><span>🍋</span><span>🍕</span><span>🫒</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-[#1d3557] mb-1.5">
+        Food &amp; Tastes Lab!
+      </h2>
+      <p class="text-sm text-[#1d3557]/80 font-semibold mb-5">
+        Сортируй продукты по вкусам и разгадай «детектив вкусов». Можно перетаскивать или просто нажимать!
+      </p>
+
+      <!-- Taste Legend -->
+      <div class="grid grid-cols-2 gap-2 text-left text-xs sm:text-sm font-bold mb-6">
+        <div class="bg-[#ffe6ef] border-2 border-[#ff6b9d] rounded-xl p-2.5 flex items-center justify-between">
+          <span>🍬 sweet</span>
+          <span class="text-[#c43f6d]">сладкий</span>
+        </div>
+        <div class="bg-[#fff6dc] border-2 border-[#e9c46a] rounded-xl p-2.5 flex items-center justify-between">
+          <span>🍋 sour</span>
+          <span class="text-[#8a6814]">кислый</span>
+        </div>
+        <div class="bg-[#ffe9e3] border-2 border-[#e76f51] rounded-xl p-2.5 flex items-center justify-between">
+          <span>🍟 salty</span>
+          <span class="text-[#a33b22]">солёный</span>
+        </div>
+        <div class="bg-[#efe9f4] border-2 border-[#6d597a] rounded-xl p-2.5 flex items-center justify-between">
+          <span>🫒 bitter</span>
+          <span class="text-[#44354f]">горький</span>
+        </div>
+      </div>
+
+      <button
+        onclick="startGame()"
+        class="btn-game btn-mint w-full py-4 rounded-2xl font-display text-xl sm:text-2xl font-bold cursor-pointer"
+      >
+        Начать игру! 🚀
+      </button>
+    </main>
+
+    <!-- Level 1: Taste Lab Sorting -->
+    <section id="level1Screen" class="hidden bg-white rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-[#1d3557] animate-pop">
+      <div class="text-center mb-3">
+        <h2 class="text-xl sm:text-2xl font-bold text-[#1d3557]">
+          Level 1: Taste Lab Sorting
+        </h2>
+        <p class="text-xs sm:text-sm text-[#1d3557]/75 font-bold">
+          Перетащи продукт в чашу или нажми на нужный вкус:
+        </p>
+      </div>
+
+      <!-- Draggable / Tappable Food Card -->
+      <div
+        id="foodCard"
+        draggable="true"
+        class="relative bg-[#fffdf7] border-4 border-[#e9c46a] rounded-3xl p-5 mb-4 text-center shadow-inner cursor-grab active:cursor-grabbing select-none"
+      >
+        <div id="l1Badge" class="hidden absolute top-3 right-3 text-2xl"></div>
+        <div id="foodEmoji" class="text-6xl sm:text-7xl mb-1.5">🍭</div>
+        <div id="foodWord" class="font-display text-2xl sm:text-3xl font-bold text-[#1d3557] capitalize mb-2.5">
+          lollipop
+        </div>
+        <button
+          type="button"
+          onclick="speakText(currentL1Item.word)"
+          class="inline-flex items-center gap-1.5 bg-[#e9c46a]/45 hover:bg-[#e9c46a]/75 text-[#1d3557] font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full border-2 border-[#e9c46a] transition cursor-pointer"
+        >
+          <span>🔈</span> Listen &amp; repeat
+        </button>
+        <div id="l1Counter" class="mt-2.5 text-xs font-bold text-[#1d3557]/60">
+          Food 1 of 10
+        </div>
+      </div>
+
+      <!-- 4 Taste Bowls (Drop targets + Tap buttons) -->
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          data-taste="sweet"
+          onclick="handleLevel1Choice('sweet')"
+          class="taste-bowl btn-game btn-sweet rounded-2xl p-3.5 border-3 border-[#1d3557] flex flex-col items-center cursor-pointer"
+          style="border-width: 3px;"
+        >
+          <span class="text-2xl sm:text-3xl mb-0.5">🥣</span>
+          <span class="font-display text-lg sm:text-xl font-bold">sweet</span>
+          <span class="text-[11px] font-bold opacity-95">сладкий</span>
+        </button>
+
+        <button
+          type="button"
+          data-taste="sour"
+          onclick="handleLevel1Choice('sour')"
+          class="taste-bowl btn-game btn-sour rounded-2xl p-3.5 border-[#1d3557] flex flex-col items-center cursor-pointer"
+          style="border-width: 3px;"
+        >
+          <span class="text-2xl sm:text-3xl mb-0.5">🍋</span>
+          <span class="font-display text-lg sm:text-xl font-bold">sour</span>
+          <span class="text-[11px] font-bold opacity-95">кислый</span>
+        </button>
+
+        <button
+          type="button"
+          data-taste="salty"
+          onclick="handleLevel1Choice('salty')"
+          class="taste-bowl btn-game btn-salty rounded-2xl p-3.5 border-[#1d3557] flex flex-col items-center cursor-pointer"
+          style="border-width: 3px;"
+        >
+          <span class="text-2xl sm:text-3xl mb-0.5">🧂</span>
+          <span class="font-display text-lg sm:text-xl font-bold">salty</span>
+          <span class="text-[11px] font-bold opacity-95">солёный</span>
+        </button>
+
+        <button
+          type="button"
+          data-taste="bitter"
+          onclick="handleLevel1Choice('bitter')"
+          class="taste-bowl btn-game btn-bitter rounded-2xl p-3.5 border-[#1d3557] flex flex-col items-center cursor-pointer"
+          style="border-width: 3px;"
+        >
+          <span class="text-2xl sm:text-3xl mb-0.5">☕</span>
+          <span class="font-display text-lg sm:text-xl font-bold">bitter</span>
+          <span class="text-[11px] font-bold opacity-95">горький</span>
+        </button>
+      </div>
+
+      <div id="l1Feedback" class="mt-3.5 min-h-[28px] text-center font-bold text-sm sm:text-base"></div>
+    </section>
+
+    <!-- Level 2: Taste Detective Quiz -->
+    <section id="level2Screen" class="hidden bg-white rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-[#1d3557] animate-pop">
+      <div class="text-center mb-3">
+        <h2 class="text-xl sm:text-2xl font-bold text-[#1d3557]">
+          Level 2: Taste Detective Quiz
+        </h2>
+        <p class="text-xs sm:text-sm text-[#1d3557]/75 font-bold">
+          Выбери правильный ответ (и послушай фразу!):
+        </p>
+      </div>
+
+      <div class="bg-[#fffdf7] border-4 border-[#2a9d8f] rounded-3xl p-5 mb-4 text-center shadow-inner">
+        <div id="qEmoji" class="text-5xl mb-2">🥤</div>
+        <p id="qText" class="font-display text-lg sm:text-xl font-bold text-[#1d3557] mb-2.5">
+          Cola and ice cream are ...
+        </p>
+        <p id="qHintRu" class="text-xs font-bold text-[#1d3557]/60 mb-3"></p>
+        <button
+          type="button"
+          onclick="speakCurrentQuestion()"
+          class="inline-flex items-center gap-1.5 bg-[#2a9d8f]/15 hover:bg-[#2a9d8f]/25 text-[#1d3557] font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full border border-[#2a9d8f]/40 transition cursor-pointer"
+        >
+          <span>🔈</span> Listen
+        </button>
+        <div id="qCounter" class="mt-2.5 text-xs font-bold text-[#1d3557]/60">
+          Question 1 of 6
+        </div>
+      </div>
+
+      <div id="qOptions" class="grid grid-cols-1 gap-2.5"></div>
+
+      <div id="l2Feedback" class="mt-3.5 min-h-[28px] text-center font-bold text-sm sm:text-base"></div>
+    </section>
+
+    <!-- Victory Screen -->
+    <section id="victoryScreen" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-[#1d3557] text-center animate-pop">
+      <div class="text-5xl sm:text-6xl mb-2 animate-float">🏆</div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-[#1d3557] mb-1">
+        Super Taste Detective!
+      </h2>
+      <p class="text-sm text-[#1d3557]/75 font-semibold mb-4">
+        Отличная работа! Все уровни пройдены.
+      </p>
+
+      <div id="starsBox" class="flex justify-center gap-2 text-4xl sm:text-5xl mb-4"></div>
+
+      <div class="bg-[#fffdf7] border-2 border-[#e9c46a] rounded-2xl p-4 mb-6">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#1d3557]/60 mb-1">Итоговый счёт</p>
+        <p class="font-display text-3xl sm:text-4xl font-bold text-[#e76f51]">
+          <span id="finalScore">0</span> / <span id="maxScore">160</span>
+        </p>
+        <p id="rankLabel" class="text-sm font-bold text-[#2a9d8f] mt-1"></p>
+      </div>
+
+      <button
+        type="button"
+        onclick="startGame()"
+        class="btn-game btn-mint w-full py-4 rounded-2xl font-display text-xl sm:text-2xl font-bold cursor-pointer"
+      >
+        Play Again 🔄
+      </button>
+    </section>
+
+    <footer class="text-center mt-4 text-[11px] sm:text-xs font-bold text-[#1d3557]/55">
+      English • Grade 4 • Unit 5, Lesson 2: Food &amp; Tastes
+    </footer>
+  </div>
+
+  <script>
+    // Target vocabulary from Unit 5 Lesson 2
+    const FOODS = [
+      { word: "lollipop", emoji: "🍭", taste: "sweet", ru: "леденец — сладкий" },
+      { word: "sugar", emoji: "🧊", taste: "sweet", ru: "сахар — сладкий" },
+      { word: "biscuit", emoji: "🍪", taste: "sweet", ru: "печенье — сладкое" },
+      { word: "lemon", emoji: "🍋", taste: "sour", ru: "лимон — кислый" },
+      { word: "vinegar", emoji: "🫙", taste: "sour", ru: "уксус — кислый" },
+      { word: "crisps", emoji: "🍟", taste: "salty", ru: "чипсы — солёные" },
+      { word: "pizza", emoji: "🍕", taste: "salty", ru: "пицца — солёная" },
+      { word: "cola", emoji: "🥤", taste: "sweet", ru: "кола — сладкая" },
+      { word: "olive", emoji: "🫒", taste: "bitter", ru: "оливка — горькая" },
+      { word: "cocoa", emoji: "🍫", taste: "bitter", ru: "какао — горькое" }
+    ];
+
+    // 6 quiz questions including required prompts & weird combo
+    const QUESTIONS = [
+      {
+        emoji: "🥤🍦",
+        text: "Cola and ice cream are ...",
+        spoken: "Cola and ice cream are sweet.",
+        hintRu: "Подсказка: оба продукта сладкие",
+        answer: "sweet",
+        options: ["sweet", "sour", "bitter"]
+      },
+      {
+        emoji: "🍫",
+        text: "Cocoa is ...",
+        spoken: "Cocoa is bitter.",
+        hintRu: "Подсказка: несладкий порошок какао",
+        answer: "bitter",
+        options: ["salty", "bitter", "sweet"]
+      },
+      {
+        emoji: "🍋🫙",
+        text: "Lemons and vinegar are ...",
+        spoken: "Lemons and vinegar are sour.",
+        hintRu: "Подсказка: от них морщатся",
+        answer: "sour",
+        options: ["sweet", "salty", "sour"]
+      },
+      {
+        emoji: "🍕🍟",
+        text: "Pizza and crisps are ...",
+        spoken: "Pizza and crisps are salty.",
+        hintRu: "Подсказка: вкус соли",
+        answer: "salty",
+        options: ["bitter", "salty", "sour"]
+      },
+      {
+        emoji: "🫒",
+        text: "An olive can taste ...",
+        spoken: "An olive can taste bitter.",
+        hintRu: "Подсказка: часто встречается в тесте на вкус",
+        answer: "bitter",
+        options: ["sweet", "bitter", "sour"]
+      },
+      {
+        emoji: "🧪🍕🍭",
+        text: "Create a weird combo! Pizza + lollipop is ...",
+        spoken: "Pizza and lollipop is sweet and salty!",
+        hintRu: "Странное сочетание из урока: солёное + сладкое",
+        answer: "sweet and salty",
+        options: ["sweet and salty", "only bitter", "only sour"]
+      }
+    ];
+
+    let soundOn = true;
+    let score = 0;
+    let l1Queue = [];
+    let l1Idx = 0;
+    let qIdx = 0;
+    let firstTry = true;
+    let locked = false;
+    let currentL1Item = FOODS[0];
+    const MAX_SCORE = (FOODS.length + QUESTIONS.length) * 10;
+
+    // Web Audio API sound effects
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSfx(type) {
+      if (!soundOn) return;
+      try {
+        const ctx = getCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === "ok") {
+          [523.25, 659.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.16, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.09);
+            osc.stop(now + i * 0.09 + 0.24);
+          });
+        } else if (type === "no") {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(145, now + 0.18);
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            g.gain.setValueAtTime(0.18, now + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.36);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.38);
+          });
+        }
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundIcon").textContent = soundOn ? "🔊" : "🔇";
+      document.getElementById("soundText").textContent = soundOn ? "Звук ВКЛ" : "Звук ВЫКЛ";
+    }
+
+    // Web Speech API pronunciation
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function speakCurrentQuestion() {
+      const q = QUESTIONS[qIdx];
+      if (q) speakText(q.spoken);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(id) {
+      ["startScreen", "level1Screen", "level2Screen", "victoryScreen"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function updateHud(label, step) {
+      const total = FOODS.length + QUESTIONS.length;
+      document.getElementById("levelBadge").textContent = label;
+      document.getElementById("scoreDisplay").textContent = score;
+      document.getElementById("progressBar").style.width = `${Math.round((step / total) * 100)}%`;
+    }
+
+    function spawnConfetti() {
+      const colors = ["#ff6b9d", "#e9c46a", "#e76f51", "#2a9d8f", "#6d597a"];
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.top = "-14px";
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (Math.random() * 2 + 1.9) + "s";
+        el.style.animationDelay = (Math.random() * 0.45) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4400);
+      }
+    }
+
+    function startGame() {
+      getCtx();
+      score = 0;
+      l1Queue = shuffle(FOODS);
+      l1Idx = 0;
+      qIdx = 0;
+      locked = false;
+
+      document.getElementById("statusBar").classList.remove("hidden");
+      showScreen("level1Screen");
+      setupDragAndDrop();
+      renderLevel1();
+    }
+
+    function setupDragAndDrop() {
+      const card = document.getElementById("foodCard");
+      card.ondragstart = e => {
+        e.dataTransfer.setData("text/plain", currentL1Item.word);
+      };
+
+      document.querySelectorAll(".taste-bowl").forEach(bowl => {
+        bowl.ondragover = e => {
+          e.preventDefault();
+          bowl.classList.add("bowl-drag-over");
+        };
+        bowl.ondragleave = () => bowl.classList.remove("bowl-drag-over");
+        bowl.ondrop = e => {
+          e.preventDefault();
+          bowl.classList.remove("bowl-drag-over");
+          handleLevel1Choice(bowl.dataset.taste);
+        };
+      });
+    }
+
+    function renderLevel1() {
+      currentL1Item = l1Queue[l1Idx];
+      firstTry = true;
+      locked = false;
+
+      const card = document.getElementById("foodCard");
+      card.classList.remove("animate-shake", "border-[#2a9d8f]", "border-[#e76f51]");
+      card.classList.add("border-[#e9c46a]");
+
+      document.getElementById("foodEmoji").textContent = currentL1Item.emoji;
+      document.getElementById("foodWord").textContent = currentL1Item.word;
+      document.getElementById("l1Counter").textContent = `Food ${l1Idx + 1} of ${l1Queue.length}`;
+      document.getElementById("l1Badge").classList.add("hidden");
+      document.getElementById("l1Feedback").textContent = "";
+
+      updateHud("Уровень 1 / 2 • Sorting", l1Idx);
+    }
+
+    function handleLevel1Choice(taste) {
+      if (locked) return;
+      const card = document.getElementById("foodCard");
+      const badge = document.getElementById("l1Badge");
+      const fb = document.getElementById("l1Feedback");
+
+      if (taste === currentL1Item.taste) {
+        locked = true;
+        playSfx("ok");
+        if (firstTry) score += 10;
+
+        card.classList.remove("border-[#e9c46a]", "animate-shake");
+        card.classList.add("border-[#2a9d8f]");
+        badge.textContent = "✅";
+        badge.classList.remove("hidden");
+        fb.className = "mt-3.5 min-h-[28px] text-center font-bold text-sm sm:text-base text-[#2a9d8f]";
+        fb.textContent = `Верно! ${currentL1Item.ru}.`;
+
+        updateHud("Уровень 1 / 2 • Sorting", l1Idx + 1);
+
+        setTimeout(() => {
+          l1Idx++;
+          if (l1Idx < l1Queue.length) {
+            renderLevel1();
+          } else {
+            showScreen("level2Screen");
+            renderLevel2();
+          }
+        }, 900);
+      } else {
+        firstTry = false;
+        playSfx("no");
+        card.classList.remove("animate-shake");
+        void card.offsetWidth;
+        card.classList.add("animate-shake", "border-[#e76f51]");
+        badge.textContent = "🤔";
+        badge.classList.remove("hidden");
+        fb.className = "mt-3.5 min-h-[28px] text-center font-bold text-sm sm:text-base text-[#e76f51]";
+        fb.textContent = "Попробуй ещё раз! Нажми Listen, чтобы услышать слово.";
+      }
+    }
+
+    function renderLevel2() {
+      const q = QUESTIONS[qIdx];
+      firstTry = true;
+      locked = false;
+
+      document.getElementById("qEmoji").textContent = q.emoji;
+      document.getElementById("qText").textContent = q.text;
+      document.getElementById("qHintRu").textContent = q.hintRu;
+      document.getElementById("qCounter").textContent = `Question ${qIdx + 1} of ${QUESTIONS.length}`;
+      document.getElementById("l2Feedback").textContent = "";
+
+      const box = document.getElementById("qOptions");
+      box.innerHTML = "";
+
+      shuffle(q.options).forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-game w-full bg-[#fffdf7] hover:bg-[#e9c46a]/30 text-[#1d3557] font-display text-lg font-bold py-3 px-4 rounded-2xl border-[#1d3557] shadow-[0_4px_0_#1d3557] cursor-pointer";
+        btn.style.borderWidth = "3px";
+        btn.textContent = opt;
+        btn.onclick = () => handleLevel2Choice(opt, btn);
+        box.appendChild(btn);
+      });
+
+      updateHud("Уровень 2 / 2 • Quiz", FOODS.length + qIdx);
+    }
+
+    function handleLevel2Choice(choice, btn) {
+      if (locked) return;
+      const q = QUESTIONS[qIdx];
+      const fb = document.getElementById("l2Feedback");
+
+      if (choice === q.answer) {
+        locked = true;
+        playSfx("ok");
+        if (firstTry) score += 10;
+
+        btn.className = "w-full bg-[#2a9d8f] text-white font-display text-lg font-bold py-3 px-4 rounded-2xl border-[#1c6e64]";
+        btn.style.borderWidth = "3px";
+        fb.className = "mt-3.5 min-h-[28px] text-center font-bold text-sm sm:text-base text-[#2a9d8f]";
+        fb.textContent = `Отлично! ${q.spoken}`;
+
+        updateHud("Уровень 2 / 2 • Quiz", FOODS.length + qIdx + 1);
+
+        setTimeout(() => {
+          qIdx++;
+          if (qIdx < QUESTIONS.length) {
+            renderLevel2();
+          } else {
+            showVictory();
+          }
+        }, 1050);
+      } else {
+        firstTry = false;
+        playSfx("no");
+        btn.classList.remove("animate-shake");
+        void btn.offsetWidth;
+        btn.classList.add("animate-shake");
+        btn.style.borderColor = "#e76f51";
+        btn.style.backgroundColor = "#fde8e4";
+        fb.className = "mt-3.5 min-h-[28px] text-center font-bold text-sm sm:text-base text-[#e76f51]";
+        fb.textContent = `Не совсем "${choice}". Посмотри подсказку выше!`;
+      }
+    }
+
+    function showVictory() {
+      playSfx("win");
+      spawnConfetti();
+      document.getElementById("statusBar").classList.add("hidden");
+      showScreen("victoryScreen");
+
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("maxScore").textContent = MAX_SCORE;
+
+      const ratio = score / MAX_SCORE;
+      let stars = 1;
+      let rank = "Хороший старт! Попробуй ещё раз.";
+      if (ratio >= 0.85) {
+        stars = 3;
+        rank = "Мастер вкусов! 🏆";
+      } else if (ratio >= 0.55) {
+        stars = 2;
+        rank = "Отличный детектив вкусов! 👏";
+      }
+
+      const starsBox = document.getElementById("starsBox");
+      starsBox.innerHTML = "";
+      for (let i = 1; i <= 3; i++) {
+        const span = document.createElement("span");
+        span.textContent = i <= stars ? "⭐" : "☆";
+        if (i > stars) span.className = "opacity-35";
+        starsBox.appendChild(span);
+      }
+      document.getElementById("rankLabel").textContent = rank;
+    }
+  </script>
+</body>
+</html>
